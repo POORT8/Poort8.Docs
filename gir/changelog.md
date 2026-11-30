@@ -2,6 +2,10 @@
 
 This page documents customer-visible changes to GIR-specific API endpoints.
 
+## SupplierDelegation required for writes on behalf of another registrar
+
+**Breaking security change:** `POST /api/gir/v0/gir-basisdata-messages` now returns `403 Forbidden` when the DSGO token subject differs from `registrarChamberOfCommerceNumber` and the request does not include valid SupplierDelegation evidence in the `delegation_evidence` header. The evidence must authorize `GIRBasisdataMessage` with action `can_write` for the submitted VBO and installation. Direct submissions by the registrar are unchanged. See [Submit on behalf of another registrar](insert-installation.md#submit-on-behalf-of-another-registrar-software-supplier).
+
 ## GIR membership is checked in the Keyper approval flow
 
 Keyper checks that every policy `subjectId` has an active GIR membership at Techniek Nederland in the `dsgo.gir-registrar`, `dsgo.gir-consumer`, `dsgo.gir-datastekker` and `dsgo.gir-onderhoudsboekje` flows. The `dsgo.gir-supplier-delegation` flow is not checked, so Software Suppliers acting on behalf of an installer do not need a GIR membership themselves. The approval link is still created, but the owner cannot approve it until the subject is a GIR member. See [Registrar — Owner Authorization](registrar-owner-authorization.md).

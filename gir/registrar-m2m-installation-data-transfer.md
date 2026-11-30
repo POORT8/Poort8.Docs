@@ -47,7 +47,7 @@ The same endpoint handles create and update. Submitting the same installation ID
 
 For payload schema and field requirements, see [Register or Update an Installation](insert-installation.md) and [GIR API Docs ➚](https://gir-preview.poort8.nl/scalar/v1).
 
-Submit installations with your own DSGO bearer token and your own KvK number in `registrarChamberOfCommerceNumber`. A Software Supplier submitting on behalf of a registrar needs a `SupplierDelegation` from that registrar — see [Phase 2 — SupplierDelegation](registrar-supplier-delegation.md).
+Submit installations with your own DSGO bearer token and your own KvK number in `registrarChamberOfCommerceNumber`. A Software Supplier submitting on behalf of a registrar needs a `SupplierDelegation` with action `can_write` from that registrar. See [Phase 2 — SupplierDelegation](registrar-supplier-delegation.md).
 
 ### Step 3: Check the write result
 

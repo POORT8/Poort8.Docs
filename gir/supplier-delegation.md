@@ -130,7 +130,7 @@ Content-Type: application/json
             "identifiers": ["<IDENTIFIER>"],
             "attributes": ["<ATTRIBUTE>"]
           },
-          "actions": ["can_read"],
+          "actions": ["<ACTION>"],
           "environment": {
             "serviceProviders": ["<DATA_SERVICE_PROVIDER_DID>"]
           }
@@ -142,14 +142,14 @@ Content-Type: application/json
 }
 ```
 
-The request must contain exactly one policy set, one policy, one rule with `effect` `Permit`, and one value each for `identifiers`, `attributes`, `actions` and `serviceProviders`. Use the values the data service provider expects:
+The request must contain exactly one policy set, one policy, one rule with `effect` `Permit`, and one value each for `identifiers`, `attributes`, `actions` and `serviceProviders`. Use the values the data service provider expects, including the action for the operation.
 
 | Data service provider | `identifiers` | `attributes` | `serviceProviders` |
 |-----------------------|---------------|--------------|--------------------|
 | GIR (`GIRBasisdataMessage`) | The installation's `vboID` | The installation's `installationID.value` | `did:ishare:EU.NL.NTRNL-76660680` (Poort8) |
 | Third-party provider (`GIRMaintenanceLog`, `GIRDatastekker`) | The VBO-id of the request | As agreed with the provider; `*` matches the generic SupplierDelegation | The provider's DID |
 
-The response contains a `delegation_token`: a JWT signed by GIR (`iss` = `did:ishare:EU.NL.NTRNL-76660680`), addressed to the Software Supplier (`aud`), and valid for **30 seconds**. Its `delegationEvidence` claim holds the result; continue only if `policySets[0].policies[0].rules[0].effect` is `Permit`.
+For a registrar submitting an installation, use `can_write`; for reading a registrar's record, use `can_read`. The response contains a `delegation_token`: a JWT signed by GIR (`iss` = `did:ishare:EU.NL.NTRNL-76660680`), addressed to the Software Supplier (`aud`), and valid for **30 seconds**. Its `delegationEvidence` claim holds the result; continue only if `policySets[0].policies[0].rules[0].effect` is `Permit`.
 
 ## Step 3: Send the data service request with the evidence
 
