@@ -225,12 +225,14 @@ values the user supplied without validating them: the decision relies on them. T
 dataset owner and its draft or published status are not part of `context`; they
 come from the catalog record.
 
-- For `can_read`, `person` is the subject identifier from the validated user token,
-  passed unchanged (with Keycloak, the `sub` claim). Send the same value as
-  `subject`. The comparison ignores case.
-- For `can_create` and `can_update`, send the organization's EUID from
-  `context.organization` as `subject`, not the person's `sub`. It must match the
-  upload policy's issuer and subject and the catalog record owner.
+- `person` is the subject identifier from the validated user token, passed
+  unchanged (with Keycloak, the `sub` claim). Send the same value as `subject`, for
+  all three actions. The comparison ignores case.
+- For `can_create` and `can_update`, the organization's EUID from
+  `context.organization` also works as `subject`, for example for an upload without
+  a signed-in person; `roles` must then still hold a role the policy's Rules name.
+  Either way, the upload policy and the catalog record owner are matched on
+  `context.organization`.
 - `roles` holds the roles from the token, unfiltered. Rules only look at the roles
   they name, so other roles in the list do not matter.
 - `organization` is always sent. For `can_create` and `can_update` it decides the
@@ -242,7 +244,7 @@ Uploads need a catalog record. Save the draft metadata first (see
 
 | Action | Policy | Allowed when |
 | --- | --- | --- |
-| `can_create` | Issued by your organisation to itself, action `can_create`, `resourceId` concrete or `*`. | The dataset has a catalog record (draft or published) owned by your organisation, `organization` and `subject` equal the policy organisation, and the policy's Rules hold. |
+| `can_create` | Issued by your organization to itself, action `can_create`, `resourceId` concrete or `*`. | The dataset has a catalog record (draft or published) owned by your organization, `organization` equals the policy organization, `subject` is `person` or `organization`, and the policy's Rules hold. |
 | `can_update` | As above, action `can_update`. | As above. |
 | `can_read` | Issued by the dataset's stored publisher to one person, action `can_read`, concrete dataset `@id`. | `person` and `subject` equal the policy subject and the policy's Rules hold. |
 
