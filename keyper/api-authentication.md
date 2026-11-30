@@ -28,9 +28,9 @@ For normal API clients, access is owner-scoped:
 2. Keyper looks up the approval link by ID in that caller's partition.
 3. The caller can read or update the approval link only when it belongs to that caller and its orchestration flow belongs to the caller's dataspace.
 
-When creating an approval link, Keyper sets the requesting app to the caller organization. The selected orchestration flow must belong to the caller's dataspace. Updates must also keep the effective flow in that dataspace.
+When creating an approval link, Keyper sets the requesting app to the caller organization. The selected orchestration flow must belong to the caller's dataspace and cannot be changed after creation.
 
-Ownership does not bypass the dataspace requirement. A dataspace mismatch returns `403 Forbidden`. If an update replaces the orchestration flow, the replacement flow must also belong to the caller's dataspace; a flow from another dataspace is rejected with `403 Forbidden`.
+Ownership does not bypass the dataspace requirement. A dataspace mismatch returns `403 Forbidden`. An authorized update that attempts to change the flow returns `400 Bad Request`.
 
 If an approval link exists but belongs to another caller, a normal client cannot access it by using only the approval link ID.
 
