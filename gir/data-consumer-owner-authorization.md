@@ -86,6 +86,8 @@ Store the `id` from the response for [Step 4](#step-4-track-the-approval-status)
 
 Keyper sends the installation owner an email with an approval link. The owner signs in with eHerkenning for the KvK number in `approver.organizationId`, reviews the request and approves or rejects. After approval, the owner receives a confirmation email.
 
+The `subjectId` must have an active GIR membership at Techniek Nederland. Keyper still creates the approval link, but until the subject is a GIR member the installation owner sees a message on the approval page and cannot approve the request. If Techniek Nederland is temporarily unavailable, the owner sees that the membership cannot be verified yet. Once the membership is confirmed, the owner can approve via the same link as long as it has not expired.
+
 The link is valid for 1 hour. After that, the owner can request a new link from the same page for up to 7 days. After a rejection, a new request must be initiated.
 
 ### Step 3: Keyper registers the read AccessRight in GIR

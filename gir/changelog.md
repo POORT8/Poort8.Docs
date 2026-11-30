@@ -2,6 +2,10 @@
 
 This page documents customer-visible changes to GIR-specific API endpoints.
 
+## GIR membership is checked in the Keyper approval flow
+
+Keyper checks that every policy `subjectId` has an active GIR membership at Techniek Nederland in the `dsgo.gir-registrar`, `dsgo.gir-consumer`, `dsgo.gir-datastekker` and `dsgo.gir-onderhoudsboekje` flows. The `dsgo.gir-supplier-delegation` flow is not checked, so Software Suppliers acting on behalf of an installer do not need a GIR membership themselves. The approval link is still created, but the owner cannot approve it until the subject is a GIR member. See [Registrar — Owner Authorization](registrar-owner-authorization.md).
+
 ## Supplier delegation documented for all flows
 
 Supplier delegation is now documented as an optional step for every GIR flow, following option 3 of DSGO Delegaties: the Software Supplier fetches delegation evidence from GIR (`POST /v1/api/delegation`) and sends it in the `delegation_evidence` header. See [Supplier Delegation](supplier-delegation.md).
