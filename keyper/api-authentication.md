@@ -72,6 +72,10 @@ Keyper rate-limits authenticated DSGO API calls per client identity, across IP a
 
 For the request schema, see the [Keyper API reference ➚](https://keyper-preview.poort8.nl/scalar/v1).
 
+## Policy Service Provider
+
+The `serviceProvider` requirement depends on the selected workflow. When the workflow supplies a default or fixed value, an omitted or empty value uses that value. If the workflow lets the client choose a value, it must match the dataspace's organization identifier format; `*` is also accepted when the workflow defaults to `*`. A fixed value cannot be overridden.
+
 ## Personal Policy Requests
 
 Keyper can create approval links for policies with a person as the subject. Personal policies are available only when the selected workflow enables person subjects and the calling client is authorized. Available flows and their policy requirements depend on the dataspace.
@@ -80,7 +84,7 @@ Ask Poort8 to authorize the calling client and its organization for personal req
 
 This permission is separate from trusted-client access: it permits eligible clients to request person subjects, but does not grant access to approval links owned by another organization. A trusted API client does not automatically have permission to request person subjects. Normal ownership and dataspace checks still apply.
 
-For a personal request, provide the person's UUID in `subjectId`, in hyphenated UUID format. The requesting application must obtain the unchanged user identifier from a validated user token and is responsible for connecting it to the signed-in user. Keyper checks the UUID format and client permission; it does not check whether that user exists or whether the identifier belongs to the signed-in user. These checks also apply when updating a link while retaining a personal subject.
+For a personal request, provide the person's UUID in `subjectId`, in hyphenated UUID format. The requesting application must obtain the unchanged user identifier from a validated user token and is responsible for connecting it to the signed-in user. Keyper checks the UUID format and client permission; it does not check whether that user exists or whether the identifier belongs to the signed-in user. These checks also apply when replacing policies during an update. Existing policies that are retained are not rechecked against the client's current permission.
 
 For a personal request, `requester.name` and `requester.email` must identify the same person as `subjectId`: a person can only request access for themselves. Requests on behalf of another person, such as a manager requesting access for an employee, are not supported. Keyper cannot resolve `subjectId` to a name, so the approval page shows the requester as the person who receives access. Keyper does not verify that the requester and `subjectId` are the same person; the requesting application is responsible for this.
 
