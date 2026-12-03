@@ -85,8 +85,8 @@ Content-Type: application/json
       "subjectId": "did:ishare:EU.NL.NTRNL-<SOFTWARE_SUPPLIER_KVK>",
       "resourceId": "*",
       "attribute": "*",
-      "notBefore": "<UNIX_TIMESTAMP>",
-      "expiration": "<UNIX_TIMESTAMP>"
+      "notBefore": <UNIX_TIMESTAMP>,
+      "expiration": <UNIX_TIMESTAMP>
     }
   ],
   "orchestration": {
@@ -95,10 +95,14 @@ Content-Type: application/json
 }
 ```
 
-- Unlike the other GIR flows, Keyper does not fill in fixed values for this flow. Supply all fields shown above. Use the delegated `type` from the [table above](#support-per-flow); add one transaction per type.
-- `resourceId: "*"` and `attribute: "*"` make the delegation generic: it covers all buildings and installations of your organization for that type.
+- Supply `subjectId`, `type`, `action` and `resourceId`. Use a `type` from the [table above](#support-per-flow), an `action` of `*`, `can_read` or `can_write`, and either `*` or a 16-digit BAG VBO-id for `resourceId`. Add one transaction per type.
+- Keyper derives `issuerId` from `approver.organizationId`, sets `useCase` to `dsgo.gir-supplier-delegation` and `license` to `DSGO.0010`, and sets `issuedAt` on approval. Do not supply `issuedAt`; a different fixed value is rejected.
+- `serviceProvider` and `attribute` default to `*`. If supplied, `serviceProvider` must be `*` or a valid iSHARE organization ID.
+- `notBefore` and `expiration` default to now and now + 1 year respectively. If supplied, replace the `<UNIX_TIMESTAMP>` placeholders with numeric Unix timestamps in seconds.
+- `rules` is optional and must use the format `Classificaties(NLSfB-<code>,...)` with one or more comma-separated codes. Each code after `NLSfB-` must be 1–20 characters without whitespace, commas or parentheses. GIR evaluates rules against the installation identified by the requested attribute; a policy with rules cannot authorize a request when its classification is missing or does not match.
+- Omit `properties` or set it to `null`; an array, including an empty array, is rejected.
+- With no `rules`, `resourceId: "*"` and `attribute: "*"` make the delegation generic: it covers all buildings and installations of your organization for that type.
 - `action: "*"` covers every action your organization is itself authorized for.
-- Keyper derives `issuerId` from `approver.organizationId`.
 - Redirect the user to the `url` in the Keyper response to complete the approval.
 
 A SupplierDelegation never widens access. It only says *who* may act for your organization; your organization's own access right (or read policy) remains the limiting factor, including any NL/SfB classification restriction on it.

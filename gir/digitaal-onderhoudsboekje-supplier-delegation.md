@@ -82,8 +82,8 @@ Content-Type: application/json
       "subjectId": "did:ishare:EU.NL.NTRNL-<SOFTWARE_SUPPLIER_KVK>",
       "resourceId": "*",
       "attribute": "*",
-      "notBefore": "<UNIX_TIMESTAMP>",
-      "expiration": "<UNIX_TIMESTAMP>"
+      "notBefore": <UNIX_TIMESTAMP>,
+      "expiration": <UNIX_TIMESTAMP>
     },
     {
       "type": "GIRBasisdataMessage",
@@ -92,8 +92,8 @@ Content-Type: application/json
       "subjectId": "did:ishare:EU.NL.NTRNL-<SOFTWARE_SUPPLIER_KVK>",
       "resourceId": "*",
       "attribute": "*",
-      "notBefore": "<UNIX_TIMESTAMP>",
-      "expiration": "<UNIX_TIMESTAMP>"
+      "notBefore": <UNIX_TIMESTAMP>,
+      "expiration": <UNIX_TIMESTAMP>
     }
   ],
   "orchestration": {
@@ -111,17 +111,18 @@ On approval, Keyper registers one `SupplierDelegation` policy per selected data 
   "type": "GIRMaintenanceLog",
   "action": "*",
   "license": "DSGO.0010",
-  "issuedAt": "<UNIX_TIMESTAMP>",
+  "issuedAt": <UNIX_TIMESTAMP>,
   "issuerId": "did:ishare:EU.NL.NTRNL-<NEW_INSTALLATION_SERVICE_COMPANY_KVK>",
   "subjectId": "did:ishare:EU.NL.NTRNL-<SOFTWARE_SUPPLIER_KVK>",
   "resourceId": "*",
   "attribute": "*",
-  "notBefore": "<UNIX_TIMESTAMP>",
-  "expiration": "<UNIX_TIMESTAMP>"
+  "notBefore": <UNIX_TIMESTAMP>,
+  "expiration": <UNIX_TIMESTAMP>
 }
 ```
 
-- If omitted, `notBefore` defaults to now and `expiration` to now + 1 year.
+- Keyper supplies fixed values and defaults for this flow. See the [Supplier Delegation contract](supplier-delegation.md#step-1-register-the-supplierdelegation) for required fields and allowed values.
+- If omitted, `notBefore` defaults to now and `expiration` to now + 1 year. Replace `<UNIX_TIMESTAMP>` placeholders with numeric Unix timestamps in seconds.
 - `resourceId: "*"` and `attribute: "*"` make the delegation generic — not tied to a specific VBO-id or NL/SfB scope.
 - `action: "*"` covers all actions the New Installation Service Company is authorized to perform on that type.
 - One policy entry per data service type (separate entries for `GIRBasisdataMessage` and `GIRMaintenanceLog`).
