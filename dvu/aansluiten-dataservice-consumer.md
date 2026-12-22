@@ -1,6 +1,6 @@
 # Aansluiten als dataservice consumer
 
-Deze gids is voor ontwikkelaars die een applicatie bouwen die namens een gebouweigenaar energiedata van een DVU-deelnemende datadienst-aanbieder wil ophalen. Je rol in DVU-terminologie is **dataservice consumer** — bijvoorbeeld een applicatie als Siemens of Bespaar Garant.
+Deze gids is voor ontwikkelaars die een applicatie bouwen die namens een data-rechthebbende (bijvoorbeeld een gebouweigenaar) energiedata van een DVU-deelnemende datadienst-aanbieder wil ophalen. Je rol in DVU-terminologie is **dataservice consumer** — bijvoorbeeld een applicatie als Siemens of Bespaar Garant.
 
 In deze flow verzorgt **Keyper** de toegangsverlening: het klaarzetten van een goedkeuringsverzoek voor de data-rechthebbende, het vastleggen van diens goedkeuring, en na goedkeuring het registreren van de policy en resource group in het DVU Autorisatieregister. Als dataservice consumer hoef je dat niet zelf te bouwen — je zet het verzoek klaar en haalt na goedkeuring de data op.
 
@@ -10,8 +10,8 @@ In deze flow verzorgt **Keyper** de toegangsverlening: het klaarzetten van een g
 
 Voor applicaties die:
 
-- Energiedata van utiliteitsgebouwen willen afnemen via DVU
-- Een goedkeuringsverzoek bij de gebouweigenaar willen klaarzetten via Keyper
+- Energiedata van aansluitingen willen afnemen via DVU, met of zonder koppeling aan een gebouw
+- Een goedkeuringsverzoek bij de data-rechthebbende willen klaarzetten via Keyper
 - Daarna periodiek data willen ophalen bij een datadienst-aanbieder zoals SDS
 
 ## Wat deze gids beschrijft
@@ -71,7 +71,7 @@ sequenceDiagram
 | Organisatie + app geregistreerd en goedgekeurd in DVU Participantenregister | Zie [Onboarding](onboarding.md) |
 | API-toegang tot de datadienst-aanbieder API en Keyper | Via de catalogus in de portal, zie [Onboarding – Stap 4](onboarding.md) |
 | Keycloak `client_id` + `client_secret` | Wordt bij het registreren van de app uitgegeven |
-| Akkoord van de gebouweigenaar | Per gebouw, via Keyper. Voordat de gebouweigenaar kan goedkeuren, verklaart die met een vinkje de rechtmatige datarechthebbende te zijn en bevoegd te zijn om toestemming te geven. |
+| Akkoord van de data-rechthebbende | Via Keyper, voor de aangevraagde aansluitingen. De data-rechthebbende verklaart bevoegd te zijn om toestemming te geven. |
 
 ## Stap 1: Token ophalen voor Keyper
 
@@ -105,7 +105,23 @@ Voor verzoeken aan de datadienst-aanbieder heb je later een apart token nodig me
 
 ## Stap 2: Goedkeuringsverzoek aanmaken via Keyper
 
-Maak een approval-link aan met flow `dvu.voeg-gebouw-toe@v1` (één gebouw) of `dvu.voeg-gebouwen-toe@v1` (meerdere gebouwen tegelijk). Je geeft **geen** policies of resource groups mee — de aanvraag wordt na het openen door de data-rechthebbende aangevuld en na goedkeuring geregistreerd.
+Maak een approval-link aan met een van deze flows:
+
+| Wat weet je vooraf? | Flow |
+|---|---|
+| Het adres van één gebouw | `dvu.voeg-gebouw-toe@v1` |
+| De adressen van meerdere gebouwen | `dvu.voeg-gebouwen-toe@v1` |
+| De EAN's van de aansluitingen | `dvu.direct-ean@v1` |
+
+```http
+POST https://keyper-preview.poort8.nl/v1/api/approval-links
+Authorization: Bearer <ACCESS_TOKEN>
+Content-Type: application/json
+```
+
+Voor alle flows bevat de response de `id`, `url` en `status` (`Active`) van de approval-link. Bewaar de `id` om de status te volgen. Zie de [Keyper API documentatie ➚](<https://keyper-preview.poort8.nl/scalar/v1>) voor het volledige schema.
+
+### Aanvragen op adres
 
 De payload bevat het adres (postcode + huisnummer als één string) en `dataServiceConsumer`: het organisatie-ID van je eigen organisatie (de consumer die na goedkeuring de data mag ophalen). Het organisatie-ID is een iSHARE-DID volgens de conventie `did:ishare:EU.NL.NTRNL-<KvK>`.
 
@@ -119,12 +135,6 @@ Je kunt daarnaast optioneel `policyExpiration` meegeven in de `payload` om zelf 
   "dataServiceConsumer": "did:ishare:EU.NL.NTRNL-<YOUR_KVK_NUMBER>",
   "policyExpiration": 1893456000
 }
-```
-
-```http
-POST https://keyper-preview.poort8.nl/v1/api/approval-links
-Authorization: Bearer <ACCESS_TOKEN>
-Content-Type: application/json
 ```
 
 **Één gebouw (`dvu.voeg-gebouw-toe@v1`):**
@@ -190,9 +200,54 @@ Content-Type: application/json
 }
 ```
 
-De response bevat de `id`, `url` en `status` (`Active`) van de approval-link. Bewaar de `id` — daarmee volg je de status en haal je na goedkeuring het gebouw en de EAN's op. Zie de [Keyper API documentatie ➚](<https://keyper-preview.poort8.nl/scalar/v1>) voor het volledige schema.
+### Aanvragen op EAN
 
-## Stap 3: Status volgen en het gebouw terugvinden
+`dvu.direct-ean@v1` kan je gebruiken voor aansluitingen zonder koppeling aan een adres of verblijfsobject (VBO) in de Basisregistratie Adressen en Gebouwen (BAG), hiervoor stuur één policy per EAN mee in `addPolicyTransactions`:
+
+- `resourceId`: de EAN-code als string.
+- `subjectId`: het iSHARE-DID (volgens de conventie `did:ishare:EU.NL.NTRNL-<KvK>`) van de organisatie die de data mag ophalen.
+- `license`: `iSHARE.0002`.
+- `expiration` (optioneel): de einddatum van deze policy als Unix timestamp in seconden, de standaard waarde is één jaar na het aanmaken van de approval-link.
+
+```json
+{
+  "requester": {
+    "name": "<REQUESTER_NAME>",
+    "email": "<REQUESTER_EMAIL>",
+    "organization": "<REQUESTER_ORG>",
+    "organizationId": "did:ishare:EU.NL.NTRNL-<REQUESTER_KVK_NUMBER>"
+  },
+  "approver": {
+    "email": "<DATA_OWNER_EMAIL>",
+    "organization": "<DATA_OWNER_ORG>",
+    "organizationId": "did:ishare:EU.NL.NTRNL-<DATA_OWNER_KVK_NUMBER>"
+  },
+  "dataspace": {
+    "baseUrl": "https://dvu-preview.poort8.nl"
+  },
+  "reference": "<UNIQUE_REFERENCE>",
+  "description": "<OPTIONAL_DESCRIPTION>",
+  "orchestration": {
+    "flow": "dvu.direct-ean@v1"
+  },
+  "addPolicyTransactions": [
+    {
+      "expiration": 1954058400,
+      "subjectId": "did:ishare:EU.NL.NTRNL-27378529",
+      "resourceId": "871234567890123456",
+      "license": "iSHARE.0002"
+    },
+    {
+      "expiration": 1954058400,
+      "subjectId": "did:ishare:EU.NL.NTRNL-27378529",
+      "resourceId": "871234567890123457",
+      "license": "iSHARE.0002"
+    }
+  ]
+}
+```
+
+## Stap 3: Status volgen en het gebouw/EAN's terugvinden
 
 Nadat de data-rechthebbende de link heeft geopend, vult deze de aanvraag aan (welke aansluitingen, kleinverbruik of grootverbruik, en bij grootverbruik het meetbedrijf) en keurt goed. Deze stappen verlopen via Keyper en vallen buiten je eigen implementatie.
 
@@ -203,13 +258,16 @@ GET https://keyper-preview.poort8.nl/v1/api/approval-links/{id}
 Authorization: Bearer <ACCESS_TOKEN>
 ```
 
-Zodra `status` gelijk is aan `Approved`, bevat de response onder `addResourceGroupTransactions` het **VBO-ID** (`resourceGroupId`) en de bijbehorende **EAN's** (de resources). Daarmee weet je voor welke EAN's je data mag opvragen — zonder dat je zelf toegang tot het Autorisatieregister nodig hebt.
+Zodra `status` gelijk is aan `Approved`, vind je de aansluitingen in de response:
+
+- **Aanvraag op adres:** `addResourceGroupTransactions` bevat het **VBO-ID** (`resourceGroupId`) en de bijbehorende **EAN's** (`resources[].resourceId`).
+- **Aanvraag op EAN:** `addPolicyTransactions[].resourceId` bevat de **EAN's**, `addResourceGroupTransactions` is leeg.
 
 ## Stap 4: Energiedata opvragen
 
 > **Let op:** De informatie over de SDS API hieronder is opgesteld op basis van door SDS aangeleverde documentatie. Raadpleeg de [SDS Swagger-documentatie voor de op DVU Preview aangesloten endpoints ➚](<https://dvu-test.smartdatasolutions.nl/swagger/index.html>) voor het volledige en actuele schema. Klopt de informatie op deze pagina niet met de API, bel SDS.
 
-Vraag de gegevens per EAN op. Een gebouw kan meerdere EAN's hebben, bijvoorbeeld voor elektriciteit en gas of voor meerdere elektriciteitsaansluitingen. Gebruik daarom iedere EAN uit stap 3 afzonderlijk.
+Vraag de gegevens per EAN op. Een gebouw kan meerdere EAN's hebben, bijvoorbeeld voor elektriciteit en gas of voor meerdere elektriciteitsaansluitingen. Gebruik daarom in dat geval iedere EAN uit stap 3 afzonderlijk.
 
 ### 4.1 Token ophalen voor SDS
 
