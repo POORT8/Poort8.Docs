@@ -6,7 +6,6 @@
   - [Authentication In Dataspaces](authentication-in-dataspaces.md)
   - [Dataspace Concepts](02%20-%20Dataspace%20Concepts.md)
   - [Customer Journeys](03%20-%20Customer%20Journeys.md)
-  - [NoodleBar Showcase](10%20-%20NoodleBar%20Showcase.md)
 
 - **Implementation**
   - [Implementation Stages](04%20-%20NoodleBar%20Implementation%20Stages.md)
@@ -28,7 +27,6 @@
 - **NoodleBar Instances**
   - [Bunker Connect](../bunkerconnect/)
   - [Interplant Federation](../cgiipf/)
-  - [Dataspace Container Logistics (DCL)](../dcl/)
   - [GIR Instance](../gir/)
   - [PortlinQ](../portlinq/)
   - [TSL Instance](../tsl/)
