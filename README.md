@@ -8,11 +8,9 @@ Welcome to the Poort8 docs. This site hosts documentation for all Poort8 product
 - [DVU](dvu/)
 - [GIR](gir/)
 - [TSL](tsl/)
-- [DCL](dcl/)
 - [Bunker Connect](bunkerconnect/)
 - [Interplant Federation](cgiipf/)
 - [PortlinQ](portlinq/)
-- [CTN](ctn/)
 
 
 ## Products
