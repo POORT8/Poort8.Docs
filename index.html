@@ -333,19 +333,6 @@
         }
       },
       plugins: [
-        function(hook, vm) {
-          hook.beforeEach(function(md) {
-            // On a failed fetch Docsify renders "# 404 - ..." instead of a
-            // file, so there is nothing to edit.
-            var response = vm.route.response;
-            if (!md || (response && !response.ok)) {
-              return md;
-            }
-            var url = 'https://github.com/POORT8/Poort8.Docs/blob/main/' + vm.route.file;
-            var label = /^\/dvu(-draft)?\//.test(vm.route.path) ? 'Bewerk deze pagina op GitHub' : 'Edit this page on GitHub';
-            return md + '\n\n<div class="page-meta"><a href="' + url + '" target="_blank" rel="noopener">' + label + '</a></div>';
-          });
-        },
         function(hook) {
           hook.doneEach(function() {
             renderMermaidDiagrams();

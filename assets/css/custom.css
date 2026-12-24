@@ -130,20 +130,6 @@
   border-radius: var(--border-radius);
 }
 
-/* "Edit this page on GitHub" line added by the plugin in index.html */
-.page-meta {
-  display: flex;
-  justify-content: flex-end;
-  font-size: var(--font-size-s);
-  color: var(--color-mono-7); /* mono-6 is 3.79:1 on white */
-}
-.page-meta a {
-  color: inherit;
-  text-decoration-color: var(--border-color);
-  text-decoration-thickness: 1px;
-}
-.page-meta a:hover { color: var(--link-color); text-decoration-color: currentColor; }
-
 /* Previous / Next (docsify-pagination). The doubled class outranks the
    plugin's own rules, which fade the previous link to 30% opacity. */
 .docsify-pagination-container {
