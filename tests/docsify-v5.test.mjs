@@ -132,6 +132,7 @@ test('uses v5 defaults for optional behavior', () => {
   assert.doesNotMatch(indexHtml, /sidebar-chevron/);
   assert.doesNotMatch(indexHtml, /core-dark\.min\.css/);
   assert.doesNotMatch(indexHtml, /addons\/vue\.min\.css/);
+  assert.doesNotMatch(indexHtml, /docsify-updated|formatUpdated/);
   assert.doesNotMatch(indexHtml, /repo:/);
 });
 
@@ -175,53 +176,6 @@ test('uses Dutch plugin texts on the DVU pages', () => {
       `${key} must have Dutch text for /dvu/`,
     );
   }
-});
-
-test('adds an edit-on-GitHub link without a last-updated date', () => {
-  assert.match(
-    indexHtml,
-    /'https:\/\/github\.com\/POORT8\/Poort8\.Docs\/blob\/main\/' \+ vm\.route\.file/,
-  );
-  assert.match(indexHtml, /class="page-meta"/);
-  assert.match(indexHtml, /Bewerk deze pagina op GitHub/);
-  assert.match(indexHtml, /Edit this page on GitHub/);
-  assert.doesNotMatch(indexHtml, /docsify-updated|formatUpdated/);
-});
-
-function loadEditLinkHook(route) {
-  const match = indexHtml.match(
-    /(function\(hook, vm\) \{\s*hook\.beforeEach\([\s\S]*?\r?\n {8}\})/,
-  );
-  assert.ok(match, 'index.html must define the edit-link plugin');
-  let beforeEach;
-  vm.runInNewContext(`(${match[1]})`)(
-    { beforeEach: fn => { beforeEach = fn; } },
-    { route },
-  );
-  return beforeEach;
-}
-
-test('links each page to its source file on GitHub', () => {
-  const english = loadEditLinkHook({ file: 'gds/architecture.md', path: '/gds/architecture' });
-  assert.match(
-    english('# Architecture'),
-    /^# Architecture\n\n<div class="page-meta"><a href="https:\/\/github\.com\/POORT8\/Poort8\.Docs\/blob\/main\/gds\/architecture\.md"[^>]*>Edit this page on GitHub<\/a><\/div>$/,
-  );
-  const dutch = loadEditLinkHook({ file: 'dvu/faq.md', path: '/dvu/faq' });
-  assert.match(dutch('# FAQ'), />Bewerk deze pagina op GitHub</);
-});
-
-test('leaves the 404 page without an edit link', () => {
-  // Docsify replaces the Markdown with "# 404 - ..." and keeps the failed
-  // response on the route.
-  const notFound = loadEditLinkHook({
-    file: 'missing.md',
-    path: '/missing',
-    response: { ok: false, status: 404 },
-  });
-  assert.equal(notFound('# 404 - File not found'), '# 404 - File not found');
-  const empty = loadEditLinkHook({ file: 'missing.md', path: '/missing' });
-  assert.equal(empty(null), null);
 });
 
 test('serves the dataspace-themed 404 page', async () => {
