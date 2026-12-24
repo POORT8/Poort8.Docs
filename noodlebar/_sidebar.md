@@ -6,6 +6,7 @@
   - [Authentication In Dataspaces](authentication-in-dataspaces.md)
   - [Dataspace Concepts](02%20-%20Dataspace%20Concepts.md)
   - [Customer Journeys](03%20-%20Customer%20Journeys.md)
+  - [Self-Service Portal](self-service-portal.md)
 
 - **Implementation**
   - [Implementation Stages](04%20-%20NoodleBar%20Implementation%20Stages.md)

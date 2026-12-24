@@ -16,7 +16,7 @@
       "name": "Charlie",
       "role": "Data service provider"
     },
-    "asr": {
+    "pr": {
       "role": "Clients and tokens"
     },
     "api": {

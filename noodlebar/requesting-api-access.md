@@ -6,11 +6,13 @@ This guide is for **David** — a data service consumer who wants to call APIs r
 
 ## Prerequisites
 
+New to the portal? See [this page about the self-service portal](self-service-portal.md) to register your organization or join one that's already registered.
+
 Before you begin, ensure the following:
 
 | Requirement | Description |
 |-------------|-------------|
-| **Organization registered** | Your organization is registered in the ASR and has been approved by the administrator |
+| **Organization registered** | Your organization is registered in the Participant Registry and has been approved by the administrator |
 | **User account active** | You have an active user account on the self-service portal (`{domain}.poort8.nl/portal`) |
 | **Target API known** | You know which API you want to integrate with |
 
@@ -21,20 +23,20 @@ Before you begin, ensure the following:
 ```mermaid
 sequenceDiagram
     participant david as David (Consumer)
-    participant portal as Self-Service Portal
+    participant portal as self-service portal
     participant charlie as Charlie (Provider)
-    participant asr as Association Registry
+    participant pr as Participant Registry
     participant api as Charlie's API
     david->>portal: 1. Register application
-    portal->>asr: Create APP client
-    asr->>portal: Client registered
+    portal->>pr: Create APP client
+    pr->>portal: Client registered
     portal->>david: Client credentials
     david->>portal: 2. Browse catalogue and request access
     portal->>charlie: Access request notification
     charlie->>portal: 3. Approve access
-    portal->>asr: Assign API scope to APP
-    david->>asr: 4. Request token (client_credentials)
-    asr->>david: Access token
+    portal->>pr: Assign API scope to APP
+    david->>pr: 4. Request token (client_credentials)
+    pr->>david: Access token
     david->>api: 5. Call API with Bearer token
     api->>david: API response
 ```
@@ -211,7 +213,7 @@ The access token is a signed JWT. Decoded, it contains these claims:
 
 | Claim | Description |
 |-------|-------------|
-| `iss` | Token issuer — the Association Registry |
+| `iss` | Token issuer — the Participant Registry |
 | `sub` | Service account identifier |
 | `aud` | Target API — the provider's client ID |
 | `exp` | Expiration time (Unix timestamp) |
@@ -241,7 +243,7 @@ The access token is a signed JWT. Decoded, it contains these claims:
 
 ## OpenID Connect Discovery
 
-The Association Registry publishes its configuration at the standard OpenID Connect discovery endpoint:
+The Participant Registry publishes its configuration at the standard OpenID Connect discovery endpoint:
 
 ```
 https://auth.poort8.nl/realms/{realm}/.well-known/openid-configuration
@@ -255,6 +257,6 @@ Your dataspace administrator will provide the specific URLs for your instance.
 
 | Resource | URL Pattern |
 |----------|-------------|
-| **Self-Service Portal** | `https://{domain}.poort8.nl/portal` |
+| **Self-service portal** | `https://{domain}.poort8.nl/portal` |
 | **Token endpoint** | `https://auth.poort8.nl/realms/{realm}/protocol/openid-connect/token` |
 | **OIDC Discovery** | `https://auth.poort8.nl/realms/{realm}/.well-known/openid-configuration` |

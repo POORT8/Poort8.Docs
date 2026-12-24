@@ -6,11 +6,13 @@ This guide is for **Charlie** — a data service provider who exposes APIs in th
 
 ## Prerequisites
 
+New to the portal? See [this page about the self-service portal](self-service-portal.md) to register your organization or join one that's already registered.
+
 Before you begin, ensure the following:
 
 | Requirement | Description |
 |-------------|-------------|
-| **Organization registered** | Your organization is registered in the ASR and has been approved by the administrator |
+| **Organization registered** | Your organization is registered in the Participant Registry and has been approved by the administrator |
 | **User account active** | You have an active user account on the self-service portal (`{domain}.poort8.nl/portal`) |
 | **API implemented** | You have an API ready to receive requests and validate tokens |
 
@@ -21,7 +23,7 @@ Before you begin, ensure the following:
 ```mermaid
 sequenceDiagram
     participant David as David (Consumer)
-    participant ASR as Association Registry
+    participant PR as Participant Registry
     participant API as Charlie's API
     participant JWKS as JWKS Endpoint
 
@@ -29,8 +31,8 @@ sequenceDiagram
     API->>JWKS: GET /protocol/openid-connect/certs
     JWKS-->>API: Public keys (JWKS)
 
-    David->>ASR: Request token (client_credentials)
-    ASR-->>David: Signed JWT access token
+    David->>PR: Request token (client_credentials)
+    PR-->>David: Signed JWT access token
 
     David->>API: API call + Authorization: Bearer {token}
 
@@ -78,7 +80,7 @@ Perform these checks in order. Reject the request immediately if any check fails
 
 | # | Check | What to Verify | On Failure |
 |---|-------|---------------|------------|
-| 1 | **Signature** | JWT signature is valid against the Association Registry's public keys (JWKS) | `401 Unauthorized` |
+| 1 | **Signature** | JWT signature is valid against the Participant Registry's public keys (JWKS) | `401 Unauthorized` |
 | 2 | **Expiration** | `exp` claim is in the future | `401 Unauthorized` |
 | 3 | **Issuer** | `iss` claim equals `https://auth.poort8.nl/realms/{realm}` | `401 Unauthorized` |
 | 4 | **Audience** | `aud` claim contains your API's client ID | `403 Forbidden` |
@@ -88,7 +90,7 @@ Perform these checks in order. Reject the request immediately if any check fails
 
 ### JWKS Endpoint
 
-The Association Registry publishes its signing keys at:
+The Participant Registry publishes its signing keys at:
 
 ```
 https://auth.poort8.nl/realms/{realm}/protocol/openid-connect/certs
@@ -123,7 +125,7 @@ A decoded access token from a consumer looks like this:
 
 | Claim | Type | Description |
 |-------|------|-------------|
-| `iss` | string | Token issuer — must be the Association Registry |
+| `iss` | string | Token issuer — must be the Participant Registry |
 | `sub` | string | Service account identifier |
 | `aud` | string or string[] | Target audience — must contain your API's client ID |
 | `exp` | number | Expiration time (Unix timestamp, 5-minute lifetime) |
@@ -155,7 +157,7 @@ The key of the object (e.g., `NLNHR.12345678`) is the organization's **EUID**, d
 
 For example, NoodleBar preview checks the format of Belgian KBO numbers and uses the organization name entered during onboarding, without looking up the organization in KBO. Administrator approval still applies.
 
-Inside the entry, `id` is the organization's internal identifier in the Association Registry. The other properties are the organization's registered identifiers, each as an array of strings:
+Inside the entry, `id` is the organization's internal identifier in the Participant Registry. The other properties are the organization's registered identifiers, each as an array of strings:
 
 | Property | Present |
 |----------|---------|
@@ -282,7 +284,7 @@ Return appropriate HTTP status codes when token validation fails:
 
 ## OpenID Connect Discovery
 
-The Association Registry publishes its full configuration (issuer, endpoints, signing algorithms, supported claims) at:
+The Participant Registry publishes its full configuration (issuer, endpoints, signing algorithms, supported claims) at:
 
 ```
 https://auth.poort8.nl/realms/{realm}/.well-known/openid-configuration
@@ -294,7 +296,7 @@ Most JWT libraries can auto-configure from this endpoint using the `Authority` s
 
 | Resource | URL |
 |----------|-----|
-| **Self-Service Portal** | `https://{domain}.poort8.nl/portal` |
+| **Self-service portal** | `https://{domain}.poort8.nl/portal` |
 | **JWKS endpoint** | `https://auth.poort8.nl/realms/{realm}/protocol/openid-connect/certs` |
 | **OIDC Discovery** | `https://auth.poort8.nl/realms/{realm}/.well-known/openid-configuration` |
 | **Expected issuer** | `https://auth.poort8.nl/realms/{realm}` |
