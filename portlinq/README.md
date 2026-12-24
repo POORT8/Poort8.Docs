@@ -19,7 +19,7 @@ PortlinQ is gebouwd op Poort8's **NoodleBar** dataspace-technologie en past het 
 
 PortlinQ faciliteert digitale havendiensten via een federatief model met drie kerncomponenten:
 
-- **PortlinQ-ASR** (Associatieregister): beheert participants (schepen, schippers, exploitanten) en hun onderlinge relaties
+- **PortlinQ-PR** (Participantenregister): beheert participants (schepen, schippers, exploitanten) en hun onderlinge relaties
 - **PortlinQ-AR** (Authorization Registry): beheert autorisatie-policies en evalueert toegangsbeslissingen
 - **PortlinQ-IDP** (Identity Provider): identificeert schepen. Het voornemen is om in de toekomst meerdere Identity Providers te ondersteunen, waaronder een scheepsregister voor de identificatie van schepen.
 
@@ -112,7 +112,7 @@ Voor exacte requestvoorbeelden:
 PortlinQ laat zien dat federatieve dataspace-architectuur praktisch toepasbaar is in de binnenvaart, met:
 
 - **Sterke authenticatie**: OIDC-based schipper-authenticatie via PortlinQ-IDP
-- **Participant management**: ASR beheert schepen, schippers, exploitanten en hun relaties
+- **Participant management**: PR beheert schepen, schippers, exploitanten en hun relaties
 - **Fijnmazige autorisatie**: AR ondersteunt consent-policies, contracten en access grants
 - **Data-soevereiniteit**: havenbedrijven behouden volledige controle
 - **App-keuzevrijheid**: schippers kiezen hun eigen platform-aanbieder

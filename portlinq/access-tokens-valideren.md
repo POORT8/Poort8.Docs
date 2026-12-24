@@ -67,7 +67,7 @@ De gedecodeerde token payload van een PortlinQ-consumer:
 
 | Claim | Beschrijving |
 |-------|--------------|
-| `iss` | Token issuer — moet het PortlinQ Associatieregister (ASR) zijn |
+| `iss` | Token issuer — moet het PortlinQ Participantenregister (PR) zijn |
 | `aud` | Doel-audience — moet het client ID van jouw API bevatten |
 | `exp` | Vervaltijd (Unix timestamp) |
 | `client_id` | Client ID van de consumer-applicatie |

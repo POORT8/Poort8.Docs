@@ -14,7 +14,7 @@
       "role": "Data service provider"
     },
     "KC": {
-      "name": "Associatieregister",
+      "name": "Participantenregister",
       "role": "Keycloak"
     },
     "AR": {

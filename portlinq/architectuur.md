@@ -6,9 +6,9 @@ Deze pagina legt uit hoe de PortlinQ-componenten samenwerken om soeverein, gecon
 
 PortlinQ bestaat uit drie kerncomponenten.
 
-### PortlinQ Associatieregister (ASR)
+### PortlinQ Participantenregister (PR)
 
-Het **Associatieregister (ASR)** is de bron van waarheid voor deelnemers en hun relaties:
+Het **Participantenregister (PR)** is de bron van waarheid voor deelnemers en hun relaties:
 
 - **Organisatie-identiteiten** — registratie, verificatie en goedkeuring
 - **Gebruikersaccounts** — credentials, e-mailverificatie en organisatie-lidmaatschap
@@ -16,7 +16,7 @@ Het **Associatieregister (ASR)** is de bron van waarheid voor deelnemers en hun 
 - **API-registraties** — servicedefinities van data service providers (Charlie)
 - **Toegangsbeheer** — API-niveau toegangsverleningen tussen consumers en providers
 
-Het ASR fungeert als OAuth authorization server en geeft de JWT access tokens uit die consumers aan providers presenteren.
+Het PR fungeert als OAuth authorization server en geeft de JWT access tokens uit die consumers aan providers presenteren.
 
 ### PortlinQ Authorization Registry (AR)
 
@@ -38,7 +38,7 @@ Alle API-communicatie gebruikt OAuth met Keycloak als identityprovider.
 sequenceDiagram
     autonumber
     participant David as David's Applicatie
-    participant KC as PortlinQ Associatieregister<br/>(Keycloak)
+    participant KC as PortlinQ Participantenregister<br/>(Keycloak)
     participant Charlie as Charlie's API
 
     David->>KC: POST /token (client_credentials, client_id, client_secret, scope)
@@ -71,7 +71,7 @@ sequenceDiagram
     autonumber
     participant David as David's Applicatie
     participant Charlie as Charlie's API
-    participant KC as PortlinQ Associatieregister<br/>(Keycloak)
+    participant KC as PortlinQ Participantenregister<br/>(Keycloak)
     participant AR as PortlinQ Authorization Registry
 
     David->>Charlie: GET /resource (Bearer token)

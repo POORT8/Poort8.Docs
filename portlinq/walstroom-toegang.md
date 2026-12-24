@@ -15,7 +15,7 @@ Schippers nemen walstroom (shore power) af via hun gekozen app. Anders dan bij h
 | Alice | Schipper |
 | David | Schippers-app |
 | Charlie | Walstroom-provider (kast) |
-| ASR | PortlinQ Associatieregister (deelnemervalidatie) |
+| PR | PortlinQ Participantenregister (deelnemervalidatie) |
 
 ## Sequence Diagram
 
@@ -25,15 +25,15 @@ Schippers nemen walstroom (shore power) af via hun gekozen app. Anders dan bij h
 sequenceDiagram
     actor Alice as Alice (Schipper)
     participant David as David (Schippers-app)
-    participant ASR as PortlinQ-ASR
+    participant PR as PortlinQ-PR
     participant Charlie as Charlie (Walstroom-provider)
 
     Note over Alice,David: Authenticatie → schip-scoped token
 
     Alice->>David: START
     David->>Charlie: Start walstroomkast + token
-    Charlie->>ASR: Valideer deelnemer (actief?)
-    ASR-->>Charlie: Bevestigd
+    Charlie->>PR: Valideer deelnemer (actief?)
+    PR-->>Charlie: Bevestigd
     Charlie-->>David: Kast AAN — sessie gestart
     David-->>Alice: Bevestiging
     Note over Alice,Charlie: ...afnemen...
@@ -53,7 +53,7 @@ De app verkrijgt een **schip-scoped token** (met exploitant-context). Dit token 
 
 De app roept het start-endpoint van de walstroom-provider aan met het token. Charlie controleert:
 
-- dat het token geldig is (uitgegeven door een vertrouwde uitgever), dit garandeert dat de deelnemer actief is in het ASR
+- dat het token geldig is (uitgegeven door een vertrouwde uitgever), dit garandeert dat de deelnemer actief is in het PR
 
 ```
 GET /v1/api/organization-registry/{exploitant_id}/validate

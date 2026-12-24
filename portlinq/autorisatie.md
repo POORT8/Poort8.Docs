@@ -15,7 +15,7 @@ sequenceDiagram
     autonumber
     participant David as David's Applicatie
     participant Charlie as Charlie's API
-    participant KC as PortlinQ Associatieregister<br/>(Keycloak)
+    participant KC as PortlinQ Participantenregister<br/>(Keycloak)
     participant AR as PortlinQ Authorization Registry
 
     David->>Charlie: GET /resource (Bearer token)

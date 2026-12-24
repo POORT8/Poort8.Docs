@@ -1,6 +1,6 @@
 # Organisatie Registratie
 
-Deze pagina beschrijft hoe organisaties deelnemer worden van PortlinQ — van self-service registratie via verificatie tot goedkeuring. Na goedkeuring is de organisatie een actieve participant in het PortlinQ Associatieregister (ASR) en kan zij apps en API's aansluiten.
+Deze pagina beschrijft hoe organisaties deelnemer worden van PortlinQ — van self-service registratie via verificatie tot goedkeuring. Na goedkeuring is de organisatie een actieve participant in het PortlinQ Participantenregister (PR) en kan zij apps en API's aansluiten.
 
 > 🔗 **Self-Service Portal:** [portlinq-preview.poort8.nl/portal ➚](https://portlinq-preview.poort8.nl/portal)
 
